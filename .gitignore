@@ -1,4 +1,5 @@
 # Environment & secrets
+.personal
 .env
 .env.local
 .env.*.local
@@ -23,3 +24,10 @@ htmlcov/
 Thumbs.db
 .vscode/
 .idea/
+
+# Frontend / Node / Capacitor
+node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/android/
+frontend/ios/

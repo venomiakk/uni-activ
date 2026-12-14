@@ -17,6 +17,11 @@ Its goal is to aggregate scattered university event announcements (official webs
 - **Containerised Execution:** Inside Docker, packages live in `/opt/venv` (and `/app/.venv` is masked so host `.venv` never collides). Run checks via `docker compose exec backend pytest`, `docker compose exec backend ruff check .`, and `docker compose exec backend alembic upgrade head`.
 - **Dev Seed Data:** Run `docker compose exec backend python -m app.core.seed` (idempotent, opt-in) to populate baseline categories, sample organisations, and synthetic events for local development/testing.
 
+## Frontend Tooling & Commands
+- **Dependencies:** Manage frontend dependencies via `npm` inside `frontend/` (`npm install <pkg>`, `npm install -D <pkg>`, `npm uninstall <pkg>`) so `frontend/package.json` and `frontend/package-lock.json` stay in sync. Rebuild the image (`docker compose up --build`) after dependency or `frontend/Dockerfile` changes.
+- **Containerised Execution:** The `frontend` service runs on `node:26-slim` (port `${FRONTEND_PORT:-8100}`), mounts `./frontend:/app`, and masks `/app/node_modules` so host `node_modules` never collides. Run checks via `docker compose exec frontend npm run typecheck`, `docker compose exec frontend npm run test`, and `docker compose exec frontend npm run build`.
+- **Native Mobile (Capacitor):** Web/PWA dev and Android Emulator HMR run against the Dockerised Vite server (`CAP_SERVER_URL=http://10.0.2.2:8100 npx cap sync android`), while native builds (`frontend/android/`, git-ignored) run locally via Android Studio or CI.
+
 ## Spec-Driven Development (SDD)
 This repository follows **Spec-Driven Development**. Specifications in `.agents/specs/` are the single source of truth.
 

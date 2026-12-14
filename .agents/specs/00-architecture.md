@@ -77,7 +77,7 @@ flowchart LR
 - **UI Shell (Open Decision — see Section 8):**
   - *Option 1:* **Vue 3 PWA** (`vite-plugin-pwa` + Tailwind CSS / component library) — fastest team development, 100% Dockerised workflow, zero app-store friction.
   - *Option 2:* **Ionic + Vue 3 + Capacitor** — native mobile UI components + ability to build native Android `.apk` / iOS `.ipa` alongside the web/PWA build.
-- **Architectural Requirement:** Business logic (API client, Pinia stores, `.ics` download trigger, QR/JSON profile serialisation) must live in framework-agnostic TypeScript modules (`src/services/`, `src/stores/`) so switching or evolving the UI shell requires minimal refactoring.
+- **Architectural Requirement:** Business logic (API client, Pinia stores, storage adapter, `.ics` download trigger, QR/JSON profile serialisation, domain types) must live in framework-agnostic TypeScript modules (`src/services/`, `src/stores/`, `src/types/`, `src/composables/`) with zero UI-framework imports, so switching or evolving the UI shell requires rewriting only `src/views/` and `src/components/`.
 
 ### 3.2 Backend (`backend/`)
 - **Core Stack:** Python 3.14 (`python:3.14-slim`), **FastAPI**, **Pydantic v2**, **SQLAlchemy 2.x (async)**, **Alembic**, **APScheduler** (or lightweight worker process).
@@ -154,10 +154,10 @@ All team members run the stack locally via a single `docker-compose.yml`:
 | :--- | :--- | :--- | :--- |
 | `db` | `pgvector/pgvector:pg18` | Primary PostgreSQL database | Persistent named volume `pg_data` |
 | `backend` | `./backend/Dockerfile` (`python:3.14-slim`) | FastAPI REST API + scheduler | Hot-reload via `uvicorn --reload` in dev |
-| `frontend` | `./frontend/Dockerfile` | Vue 3 Vite dev server (or Nginx in prod) | Mount `./frontend:/app`, keep `/app/node_modules` in a named volume; enable `watch.usePolling` for Windows/Docker |
+| `frontend` | `./frontend/Dockerfile` (`node:26-slim`) | Vue 3 Vite dev server (or Nginx in prod) | Exposed on `${FRONTEND_PORT:-8100}`; mounts `./frontend:/app` and masks `/app/node_modules`; enables `watch.usePolling` for Windows/Docker HMR; proxies `/api` and `/health` to `http://backend:8000` over the Compose network |
 | `adminer` | `adminer` *(dev profile)* | Lightweight DB browser | Optional helper for inspecting tables |
 
-*(Note: If Ionic + Capacitor is chosen, native Android `.apk` builds run locally via Android Studio or in GitHub Actions CI rather than inside Docker.)*
+*(Note: With Ionic + Capacitor, web/PWA development and Android Emulator HMR run against the Dockerised Vite server via `CAP_SERVER_URL=http://10.0.2.2:8100 npx cap sync android` — with a debug-only `ACCESS_LOCAL_NETWORK` permission manifest for Android 17 / API 37 — while native Android `.apk` builds run locally via Android Studio or in GitHub Actions CI, and iOS builds run via Xcode on macOS [untested], rather than inside Docker.)*
 
 ---
 
@@ -173,7 +173,7 @@ All team members run the stack locally via a single `docker-compose.yml`:
 
 | ID | Decision | Options | Impact |
 | :--- | :--- | :--- | :--- |
-| **OD-1** | Frontend UI Shell | **A:** Vue 3 PWA (`vite-plugin-pwa` + Tailwind)<br>**B:** Ionic + Vue 3 + Capacitor (PWA + native `.apk`) | Affects UI component library and mobile build pipeline; does **not** affect backend, DB, or API contract. |
+| **OD-1** | Frontend UI Shell | **A:** Vue 3 PWA (`vite-plugin-pwa` + Tailwind)<br>**B:** Ionic + Vue 3 + Capacitor (PWA + native `.apk`) | Affects UI component library and mobile build pipeline; does **not** affect backend, DB, or API contract. *(Currently prototyping Option B on branch `frontend-ionic-vue`.)* |
 | **OD-2** | LLM Provider for Extraction | **A:** Cloud API (e.g., Gemini API)<br>**B:** Local Ollama container | Affects extraction accuracy, multimodal poster handling, and Docker RAM requirements. |
 | **OD-3** | MVP Recommendation Engine | **A:** Weighted tag + followed-org scoring (SQL/Python)<br>**B:** Semantic cosine similarity (`pgvector`) | Option A is fastest for MVP; Option B can layer on top seamlessly. |
 
@@ -181,7 +181,7 @@ All team members run the stack locally via a single `docker-compose.yml`:
 
 ## 9. Next Specifications to Author
 
-1. `.agents/specs/01-database-schema.md` — Exact PostgreSQL tables, columns, indexes, and constraints.
+1. `.agents/specs/01-database-schema.md` — Exact PostgreSQL tables, columns, indexes, and constraints *(draft v0.1 created)*.
 2. `.agents/specs/02-api-contract.md` — REST endpoints, request/response Pydantic schemas, and error formats.
 3. `.agents/specs/03-ingestion-pipeline.md` — Concrete university sources, IMAP setup, LLM JSON schema prompt, and deduplication thresholds.
 4. `.agents/specs/features/` — Individual MVP feature specs (starting with onboarding + QR sync, personalised feed, and `.ics` export).
