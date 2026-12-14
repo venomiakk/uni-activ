@@ -107,10 +107,13 @@ To eliminate onboarding friction and privacy concerns, **students do not create 
      ```json
      {
        "version": 1,
-       "interests": ["it-ai", "workshops", "career"],
+       "interests": ["tech-ai", "hackathons", "careers"],
        "followedOrgIds": ["org-uuid-1"],
        "savedEventIds": ["evt-uuid-1", "evt-uuid-2"],
-       "preferredView": "feed"
+       "preferredView": "feed",
+       "notificationMode": "quiet",
+       "theme": "dark",
+       "onboardingCompleted": true
      }
      ```
    - Stored in `localStorage` (via Pinia persisted state) or `IndexedDB` (`Dexie.js`) when offline event caching is enabled. (If packaged natively with Capacitor, backed by `@capacitor/preferences`.)

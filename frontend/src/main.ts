@@ -23,8 +23,13 @@ import '@ionic/vue/css/display.css';
 
 /* Theme variables */
 import './theme/variables.css';
+import { useProfileStore } from './stores/profile';
 
-const app = createApp(App).use(IonicVue).use(createPinia()).use(router);
+const pinia = createPinia();
+const app = createApp(App).use(IonicVue).use(pinia).use(router);
+
+// Initialise account-free profile & apply saved light/dark theme before mount
+useProfileStore(pinia);
 
 router.isReady().then(() => {
   app.mount('#app');

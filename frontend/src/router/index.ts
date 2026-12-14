@@ -9,6 +9,10 @@ const routes: RouteRecordRaw[] = [
     redirect: '/tabs/feed',
   },
   {
+    path: '/onboarding',
+    component: () => import('@/views/OnboardingPage.vue'),
+  },
+  {
     path: '/tabs/',
     component: TabsPage,
     children: [
@@ -21,15 +25,19 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/FeedPage.vue'),
       },
       {
-        path: 'organisations',
+        path: 'search',
+        component: () => import('@/views/SearchPage.vue'),
+      },
+      {
+        path: 'calendar',
+        component: () => import('@/views/CalendarPage.vue'),
+      },
+      {
+        path: 'clubs',
         component: () => import('@/views/OrganisationsPage.vue'),
       },
       {
-        path: 'saved',
-        component: () => import('@/views/SavedPage.vue'),
-      },
-      {
-        path: 'profile',
+        path: 'me',
         component: () => import('@/views/ProfilePage.vue'),
       },
     ],

@@ -1,9 +1,132 @@
-/* Ionic CSS variables — customise Uni Activ brand palette here. */
+/* UniActiv Design System — Light & Dark Tokens (adapted from RBW_project_design) */
+
 :root {
-  --ion-color-primary: #3880ff;
-  --ion-color-primary-rgb: 56, 128, 255;
+  --ua-font-sans: 'Titillium Web', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --ua-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Light theme tokens */
+  --ua-bg: #f2f4f6;
+  --ua-surface: #ffffff;
+  --ua-surface-2: #e9ecef;
+  --ua-fg: #1d2125;
+  --ua-fg-2: #545b66;
+  --ua-fg-3: #8a929c;
+  --ua-line: #dee2e6;
+  --ua-accent: #8b0002;
+  --ua-accent-text: #8b0002;
+  --ua-accent-soft: #f7e7e7;
+  --ua-accent-soft-fg: #6e0002;
+  --ua-accent-muted: #f3b9bb;
+  --ua-inv: #1d2125;
+  --ua-inv-fg: #ffffff;
+  --ua-navy: #26305a;
+  --ua-navy-soft: #e3e7f1;
+
+  --ua-radius-sm: 8px;
+  --ua-radius-md: 12px;
+  --ua-radius-lg: 14px;
+  --ua-radius-pill: 999px;
+
+  /* Ionic theme mappings */
+  --ion-font-family: var(--ua-font-sans);
+  --ion-background-color: var(--ua-bg);
+  --ion-text-color: var(--ua-fg);
+  --ion-toolbar-background: var(--ua-surface);
+  --ion-toolbar-color: var(--ua-fg);
+  --ion-tab-bar-background: var(--ua-surface);
+  --ion-tab-bar-border-color: var(--ua-line);
+  --ion-tab-bar-color: var(--ua-fg-3);
+  --ion-tab-bar-color-selected: var(--ua-accent-text);
+  --ion-card-background: var(--ua-surface);
+  --ion-item-background: var(--ua-surface);
+  --ion-border-color: var(--ua-line);
+
+  --ion-color-primary: #8b0002;
+  --ion-color-primary-rgb: 139, 0, 2;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #3171e0;
-  --ion-color-primary-tint: #4c8dff;
+  --ion-color-primary-shade: #7a0002;
+  --ion-color-primary-tint: #971a1b;
+}
+
+:root.ua-dark {
+  color-scheme: dark;
+
+  /* Dark theme tokens */
+  --ua-bg: #111315;
+  --ua-surface: #1a1d20;
+  --ua-surface-2: #25292d;
+  --ua-fg: #eef0f2;
+  --ua-fg-2: #aeb5bd;
+  --ua-fg-3: #737b84;
+  --ua-line: #2d3237;
+  --ua-accent: #b3141b;
+  --ua-accent-text: #ff7b73;
+  --ua-accent-soft: #341719;
+  --ua-accent-soft-fg: #ffb4af;
+  --ua-accent-muted: #f3b9bb;
+  --ua-inv: #eef0f2;
+  --ua-inv-fg: #111315;
+  --ua-navy: #3a4680;
+  --ua-navy-soft: #1f2540;
+
+  --ion-background-color: var(--ua-bg);
+  --ion-text-color: var(--ua-fg);
+  --ion-toolbar-background: var(--ua-surface);
+  --ion-toolbar-color: var(--ua-fg);
+  --ion-tab-bar-background: var(--ua-surface);
+  --ion-tab-bar-border-color: var(--ua-line);
+  --ion-tab-bar-color: var(--ua-fg-3);
+  --ion-tab-bar-color-selected: var(--ua-accent-text);
+  --ion-card-background: var(--ua-surface);
+  --ion-item-background: var(--ua-surface);
+  --ion-border-color: var(--ua-line);
+
+  --ion-color-primary: #b3141b;
+  --ion-color-primary-rgb: 179, 20, 27;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #9e1218;
+  --ion-color-primary-tint: #bb2c32;
+}
+
+body {
+  font-family: var(--ua-font-sans);
+  background: var(--ua-bg);
+  color: var(--ua-fg);
+}
+
+.ua-mono {
+  font-family: var(--ua-font-mono);
+}
+
+.ua-eyebrow {
+  font-family: var(--ua-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ua-fg-2);
+}
+
+.ua-display-bold {
+  font-family: var(--ua-font-sans);
+  font-weight: 700;
+  color: var(--ua-fg);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.ua-display-light {
+  font-family: var(--ua-font-sans);
+  font-weight: 300;
+  color: var(--ua-accent-text);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+/* Hide mobile Ionic tab bar on desktop where the left rail takes over */
+@media (min-width: 1024px) {
+  .ua-mobile-tab-bar {
+    display: none !important;
+  }
 }

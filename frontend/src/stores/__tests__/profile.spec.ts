@@ -38,37 +38,47 @@ describe('useProfileStore', () => {
       followedOrgIds: [],
       savedEventIds: [],
       preferredView: 'feed',
+      notificationMode: 'quiet',
+      theme: 'dark',
+      onboardingCompleted: false,
     });
   });
 
-  it('toggles interests and saved events', () => {
+  it('toggles interests, saved events, notification mode, and theme', () => {
     const store = useProfileStore();
-    store.toggleInterest('it-ai');
-    store.toggleInterest('workshops');
-    store.toggleInterest('it-ai');
+    store.toggleInterest('tech-ai');
+    store.toggleInterest('hackathons');
+    store.toggleInterest('tech-ai');
     store.toggleSavedEvent('evt-1');
+    store.setNotificationMode('saved');
+    store.toggleTheme();
+    store.completeOnboarding();
 
-    expect(store.profile.interests).toEqual(['workshops']);
-    expect(store.profile.savedEventIds).toEqual(['evt-1']);
+    expect(store.profile.interests).toEqual(['hackathons']);
+    expect(store.isSavedEvent('evt-1')).toBe(true);
+    expect(store.profile.notificationMode).toBe('saved');
+    expect(store.profile.theme).toBe('light');
+    expect(store.profile.onboardingCompleted).toBe(true);
   });
 
-  it('exports and merges profile JSON cleanly', () => {
+  it('exports and merges minimal v1 profile JSON cleanly', () => {
     const store = useProfileStore();
-    store.toggleInterest('career');
+    store.toggleInterest('careers');
 
     const incoming = JSON.stringify({
       version: 1,
-      interests: ['it-ai', 'career'],
+      interests: ['tech-ai', 'careers'],
       followedOrgIds: ['org-1'],
       savedEventIds: ['evt-9'],
       preferredView: 'calendar',
     });
 
     store.importProfileJson(incoming, 'merge');
-    expect(store.profile.interests).toEqual(['career', 'it-ai']);
+    expect(store.profile.interests).toEqual(['careers', 'tech-ai']);
     expect(store.profile.followedOrgIds).toEqual(['org-1']);
     expect(store.profile.savedEventIds).toEqual(['evt-9']);
     expect(store.profile.preferredView).toBe('calendar');
+    expect(store.profile.notificationMode).toBe('quiet');
   });
 
   it('rejects invalid profile versions on import', () => {
@@ -83,15 +93,21 @@ describe('useProfileStore', () => {
       PROFILE_STORAGE_KEY,
       JSON.stringify({
         version: 1,
-        interests: ['sports'],
+        interests: ['sport'],
         followedOrgIds: [],
         savedEventIds: [],
         preferredView: 'feed',
+        notificationMode: 'all',
+        theme: 'light',
+        onboardingCompleted: true,
       }),
     );
 
     setActivePinia(createPinia());
     const store = useProfileStore();
-    expect(store.profile.interests).toEqual(['sports']);
+    expect(store.profile.interests).toEqual(['sport']);
+    expect(store.profile.notificationMode).toBe('all');
+    expect(store.profile.theme).toBe('light');
+    expect(store.profile.onboardingCompleted).toBe(true);
   });
 });

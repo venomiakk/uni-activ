@@ -1,68 +1,96 @@
 <template>
   <ion-page>
-    <ion-header :translucent="true">
-      <ion-toolbar>
-        <ion-title>Interests &amp; Profile</ion-title>
+    <ion-header>
+      <ion-toolbar class="ua-stub-toolbar">
+        <ion-title>Me &amp; Preferences</ion-title>
       </ion-toolbar>
     </ion-header>
 
     <ion-content :fullscreen="true" class="ion-padding">
-      <ion-card>
-        <ion-card-header>
-          <ion-card-title>Account-Free Preferences</ion-card-title>
-          <ion-card-subtitle>Stored locally on your device</ion-card-subtitle>
-        </ion-card-header>
-        <ion-card-content>
-          <p class="ion-margin-bottom">
-            Select topics to personalise your feed (no login required):
-          </p>
-          <div>
-            <ion-chip
-              v-for="topic in SAMPLE_TOPICS"
-              :key="topic.slug"
-              :color="isSelected(topic.slug) ? 'primary' : 'medium'"
-              :outline="!isSelected(topic.slug)"
-              @click="profileStore.toggleInterest(topic.slug)"
-            >
-              <ion-label>{{ topic.label }}</ion-label>
-            </ion-chip>
+      <div class="ua-me-wrap">
+        <section class="ua-me-card">
+          <div class="ua-me-card__row">
+            <div>
+              <span class="ua-eyebrow">ACCOUNT-FREE PROFILE</span>
+              <h2>Stored on this device</h2>
+            </div>
+            <ThemeToggle />
           </div>
-        </ion-card-content>
-      </ion-card>
+          <p class="ua-me-card__desc">
+            {{ profileStore.profile.interests.length }} interests picked ·
+            {{ profileStore.profile.savedEventIds.length }} saved events
+          </p>
+          <button type="button" class="ua-me-btn" @click="router.push('/onboarding')">
+            Open Onboarding &amp; Interests
+          </button>
+        </section>
+      </div>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
-import {
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardSubtitle,
-  IonCardTitle,
-  IonChip,
-  IonContent,
-  IonHeader,
-  IonLabel,
-  IonPage,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/vue';
+import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
+import { useRouter } from 'vue-router';
 
+import ThemeToggle from '@/components/ThemeToggle.vue';
 import { useProfileStore } from '@/stores/profile';
 
-const SAMPLE_TOPICS = [
-  { slug: 'it-ai', label: 'IT & AI' },
-  { slug: 'workshops', label: 'Workshops' },
-  { slug: 'career', label: 'Career' },
-  { slug: 'culture', label: 'Culture' },
-  { slug: 'sports', label: 'Sports' },
-  { slug: 'student-life', label: 'Student Life' },
-];
-
 const profileStore = useProfileStore();
-
-function isSelected(slug: string): boolean {
-  return profileStore.profile.interests.includes(slug);
-}
+const router = useRouter();
 </script>
+
+<style scoped>
+.ua-stub-toolbar {
+  --border-color: var(--ua-accent);
+  --border-width: 0 0 2px 0;
+}
+
+.ua-me-wrap {
+  max-width: 560px;
+  margin: 16px auto;
+}
+
+.ua-me-card {
+  padding: 20px;
+  border-radius: var(--ua-radius-lg);
+  border: 1px solid var(--ua-line);
+  background: var(--ua-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ua-me-card__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ua-me-card h2 {
+  margin: 6px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.ua-me-card__desc {
+  margin: 0;
+  color: var(--ua-fg-2);
+  font-size: 14px;
+}
+
+.ua-me-btn {
+  align-self: flex-start;
+  height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ua-accent);
+  color: #ffffff;
+  font-family: var(--ua-font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+</style>
