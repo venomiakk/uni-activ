@@ -125,10 +125,12 @@ Native Android builds run on your host via Android Studio while Vite runs inside
    ```powershell
    cd frontend
    npm install
+   npm run build
    npx cap add android
    $env:CAP_SERVER_URL="http://10.0.2.2:8100"; npx cap sync android
    ```
    *(macOS/Linux: `CAP_SERVER_URL="http://10.0.2.2:8100" npx cap sync android`)*
+   *(The one-time `npm run build` creates `dist/` so Capacitor initialises `android/app/src/main/assets/`; at runtime the app still loads live HMR from `CAP_SERVER_URL`.)*
 3. **Android 17 (API 37) Local Network Permission (debug-only):**
    Android 17 blocks local IP access (`10.0.2.2`) with `net::ERR_LOCAL_NETWORK_PERMISSION_MISSING` unless `ACCESS_LOCAL_NETWORK` is declared and granted. Create `frontend/android/app/src/debug/AndroidManifest.xml` (debug builds only, so production builds stay clean):
    ```xml
@@ -175,6 +177,7 @@ Then build/run from Android Studio (loads bundled `dist/` assets offline).
    cd frontend
    npm install
    npm install @capacitor/ios
+   npm run build
    npx cap add ios
    ```
 2. Sync with the Docker Vite server for live HMR:
