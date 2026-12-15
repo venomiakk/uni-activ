@@ -1,7 +1,8 @@
 """Idempotent development seed script for Uni Activ.
 
 Populates PostgreSQL with baseline interest categories, sample university
-organisations, and synthetic upcoming events for early development and testing.
+organisations, synthetic upcoming events and a moderation inbox for development and
+testing (the larger demo dataset lives in ``app.core.seed_demo``).
 
 Run inside Docker:
     docker compose exec backend python -m app.core.seed
@@ -17,6 +18,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import async_session_factory, engine
+from app.core.seed_demo import seed_demo
 from app.events.models import Category, Event, EventSource, EventStatus
 from app.ingestion.models import SourceType
 from app.organisations.models import Organisation, OrganisationType
@@ -84,6 +86,13 @@ CATEGORIES_DATA = [
         "description": "Integrations, campus festivals, and Student Council initiatives.",
         "icon": "users",
         "sort_order": 8,
+    },
+    {
+        "slug": "international",
+        "name": "International & Exchange",
+        "description": "Erasmus and exchange students, language cafés, trips and internships.",
+        "icon": "globe",
+        "sort_order": 9,
     },
 ]
 
@@ -385,6 +394,9 @@ async def seed_database(session: AsyncSession) -> dict[str, int]:
                     )
                 )
                 created_counts["event_sources"] += 1
+
+    # 4. Richer synthetic demo dataset (TULive prototype): ~17 organisations, ~70 events, inbox
+    await seed_demo(session, _seed_id, categories_by_slug, created_counts)
 
     await session.commit()
     return created_counts

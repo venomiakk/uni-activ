@@ -18,6 +18,10 @@ build/
 .coverage
 htmlcov/
 
+# Frontend
+node_modules/
+frontend/dist/
+
 # OS & IDEs
 .DS_Store
 Thumbs.db

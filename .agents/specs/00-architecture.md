@@ -77,6 +77,7 @@ flowchart LR
 - **UI Shell (Open Decision — see Section 8):**
   - *Option 1:* **Vue 3 PWA** (`vite-plugin-pwa` + Tailwind CSS / component library) — fastest team development, 100% Dockerised workflow, zero app-store friction.
   - *Option 2:* **Ionic + Vue 3 + Capacitor** — native mobile UI components + ability to build native Android `.apk` / iOS `.ipa` alongside the web/PWA build.
+- **Current MVP:** a plain Vue 3 web app (no PWA plugin or component library yet) so OD-1 stays open; switching shells only touches `src/views/` and `src/components/`.
 - **Architectural Requirement:** Business logic (API client, Pinia stores, `.ics` download trigger, QR/JSON profile serialisation) must live in framework-agnostic TypeScript modules (`src/services/`, `src/stores/`) so switching or evolving the UI shell requires minimal refactoring.
 
 ### 3.2 Backend (`backend/`)
@@ -110,7 +111,8 @@ To eliminate onboarding friction and privacy concerns, **students do not create 
        "interests": ["it-ai", "workshops", "career"],
        "followedOrgIds": ["org-uuid-1"],
        "savedEventIds": ["evt-uuid-1", "evt-uuid-2"],
-       "preferredView": "feed"
+       "preferredView": "feed",
+       "theme": "system"
      }
      ```
    - Stored in `localStorage` (via Pinia persisted state) or `IndexedDB` (`Dexie.js`) when offline event caching is enabled. (If packaged natively with Capacitor, backed by `@capacitor/preferences`.)
@@ -175,13 +177,13 @@ All team members run the stack locally via a single `docker-compose.yml`:
 | :--- | :--- | :--- | :--- |
 | **OD-1** | Frontend UI Shell | **A:** Vue 3 PWA (`vite-plugin-pwa` + Tailwind)<br>**B:** Ionic + Vue 3 + Capacitor (PWA + native `.apk`) | Affects UI component library and mobile build pipeline; does **not** affect backend, DB, or API contract. |
 | **OD-2** | LLM Provider for Extraction | **A:** Cloud API (e.g., Gemini API)<br>**B:** Local Ollama container | Affects extraction accuracy, multimodal poster handling, and Docker RAM requirements. |
-| **OD-3** | MVP Recommendation Engine | **A:** Weighted tag + followed-org scoring (SQL/Python)<br>**B:** Semantic cosine similarity (`pgvector`) | Option A is fastest for MVP; Option B can layer on top seamlessly. |
+| **OD-3** | MVP Recommendation Engine | **A:** Weighted tag + followed-org scoring (SQL/Python)<br>**B:** Semantic cosine similarity (`pgvector`) | **MVP implements A** (`backend/app/recommendations/scoring.py`, weights in `features/02-personalised-feed.md`); B can layer on top later. |
 
 ---
 
 ## 9. Next Specifications to Author
 
 1. `.agents/specs/01-database-schema.md` — Exact PostgreSQL tables, columns, indexes, and constraints.
-2. `.agents/specs/02-api-contract.md` — REST endpoints, request/response Pydantic schemas, and error formats.
+2. ~~`.agents/specs/02-api-contract.md`~~ — written (v0.1, matches the MVP implementation).
 3. `.agents/specs/03-ingestion-pipeline.md` — Concrete university sources, IMAP setup, LLM JSON schema prompt, and deduplication thresholds.
 4. `.agents/specs/features/` — Individual MVP feature specs (starting with onboarding + QR sync, personalised feed, and `.ics` export).
