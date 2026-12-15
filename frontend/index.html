@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Uni Activ: everything happening at Lodz University of Technology, in one personalised feed. No account needed." />
+    <meta name="theme-color" content="#8b0002" />
+    <title>TULive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Titillium+Web:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // apply the saved theme before first paint (no flash)
+      document.documentElement.dataset.theme = (() => {
+        try {
+          return JSON.parse(localStorage.getItem("uniactiv.profile") || "{}").theme === "dark" ? "dark" : "light";
+        } catch {
+          return "light";
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

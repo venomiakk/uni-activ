@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     )
     cors_origins: list[str] = ["http://localhost:5173", "http://localhost:8100"]
     admin_api_token: str = "change-me-in-local-env"
+    # Display time zone: "today", "this week" and calendar days are computed here.
+    app_tz: str = "Europe/Warsaw"
 
     model_config = SettingsConfigDict(
         env_file=("../.env", ".env"),
